@@ -134,12 +134,16 @@ void main() {
         points: const <InkPoint>[InkPoint(1, 1, 0.5), InkPoint(9, 9, 0.5)],
       ),
     );
+    final before = (await repo.database.rawQuery('SELECT COUNT(*) AS c FROM strokes')).first['c'] as int;
+    expect(before, greaterThan(0));
+
     await repo.deleteNotebook(id);
 
     expect(await repo.notebook(id), isNull);
     expect(await repo.pages(id), isEmpty);
-    final leftover = await repo.database.rawQuery('SELECT COUNT(*) AS c FROM strokes');
-    expect(leftover.first['c'], 0);
+    final after = (await repo.database.rawQuery('SELECT COUNT(*) AS c FROM strokes')).first['c'] as int;
+    // Only this notebook's ink goes: the seeded notebooks keep theirs.
+    expect(after, before - 1);
   });
 
   test('pinned notebooks sort first', () async {

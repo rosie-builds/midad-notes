@@ -455,6 +455,7 @@ class _CreateFab extends StatelessWidget {
     final p = MidadPalette.of(context);
     final l = context.l;
     return Material(
+      key: const Key('create-fab'),
       color: p.accent,
       borderRadius: BorderRadius.circular(22),
       elevation: 8,

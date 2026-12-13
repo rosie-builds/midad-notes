@@ -33,8 +33,7 @@ void main() {
   testWidgets('02 editor with fresh ink', (tester) async {
     final repo = await openRepo(tester);
     await pumpApp(tester, repo);
-    await tester.tap(find.text('أفكار التطبيقات').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'أفكار التطبيقات');
     final rect = tester.getRect(find.byType(InkSurface));
     await drawStroke(tester, rect.center - const Offset(80, 150), step: const Offset(13, -3), points: 18);
     await drawStroke(tester, rect.center - const Offset(60, 40), step: const Offset(15, 4), points: 14);
@@ -45,8 +44,7 @@ void main() {
   testWidgets('03 pen shelf', (tester) async {
     final repo = await openRepo(tester);
     await pumpApp(tester, repo);
-    await tester.tap(find.text('محاضرة الأحياء — الخلية').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'محاضرة الأحياء — الخلية');
     await tester.tap(find.byKey(const Key('dock-shelf')));
     await settle(tester, rounds: 6);
     await capture(tester, '03-pen-shelf');
@@ -115,8 +113,7 @@ void main() {
       await service.importPdf(sourcePath: source.path, displayName: 'محاضرة الفيزياء.pdf');
     });
     await pumpApp(tester, repo);
-    await tester.tap(find.text('محاضرة الفيزياء').last);
-    await settle(tester, rounds: 14);
+    await openNotebook(tester, 'محاضرة الفيزياء');
 
     // Highlight a line of the page, then write a margin note with the pen.
     await tester.tap(find.byKey(const Key('dock-highlighter')));
@@ -133,8 +130,7 @@ void main() {
   testWidgets('10 editor zoomed page rail', (tester) async {
     final repo = await openRepo(tester);
     await pumpApp(tester, repo);
-    await tester.tap(find.text('محاضرة الأحياء — الخلية').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'محاضرة الأحياء — الخلية');
     final rect = tester.getRect(find.byType(InkSurface));
     await drawStroke(tester, rect.center - const Offset(40, 0), step: const Offset(10, 8), points: 14);
     await capture(tester, '10-editor-biology');

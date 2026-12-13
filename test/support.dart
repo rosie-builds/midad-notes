@@ -59,7 +59,17 @@ Future<void> settle(WidgetTester tester, {int rounds = 8}) async {
   }
 }
 
-/// Draws a short pressure-varying stroke on the page canvas.
+
+/// Taps a notebook (shelf card or continue card) and waits for the editor.
+/// Scrolls it into view first: the third card sits below the fold on a phone.
+Future<void> openNotebook(WidgetTester tester, String title) async {
+  final finder = find.text(title).last;
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+  await settle(tester, rounds: 14);
+}
+
 Future<void> drawStroke(
   WidgetTester tester,
   Offset start, {

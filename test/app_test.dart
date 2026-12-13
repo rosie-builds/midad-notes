@@ -16,8 +16,7 @@ void main() {
     expect(find.text('خطة الأسبوع'), findsWidgets);
     expect(find.text('دراسة'), findsWidgets);
 
-    await tester.tap(find.text('محاضرة الأحياء — الخلية').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'محاضرة الأحياء — الخلية');
 
     expect(find.byType(InkSurface), findsOneWidget);
     expect(find.textContaining('صفحة 1 من 3'), findsOneWidget);
@@ -27,8 +26,7 @@ void main() {
   testWidgets('drawing stores ink in SQLite and undo takes it back', (tester) async {
     final repo = await openRepo(tester);
     await pumpApp(tester, repo);
-    await tester.tap(find.text('أفكار التطبيقات').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'أفكار التطبيقات');
 
     final notebook = (await tester.runAsync(() => repo.notebooks()))!
         .firstWhere((n) => n.title == 'أفكار التطبيقات');
@@ -53,8 +51,7 @@ void main() {
   testWidgets('pen shelf changes tool, colour and size', (tester) async {
     final repo = await openRepo(tester);
     await pumpApp(tester, repo);
-    await tester.tap(find.text('خطة الأسبوع').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'خطة الأسبوع');
 
     await tester.tap(find.byKey(const Key('dock-shelf')));
     await settle(tester, rounds: 6);
@@ -66,7 +63,7 @@ void main() {
     expect(find.text('الشفافية'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.check_rounded));
-    await settle(tester, rounds: 4);
+    await settle(tester, rounds: 12);
     expect(find.text('الألوان'), findsNothing);
 
     // Highlighter ink lands with the highlighter tool.
@@ -101,8 +98,8 @@ void main() {
     await settle(tester, rounds: 6);
     await tester.tap(find.text('الإنجليزية'));
     await settle(tester, rounds: 8);
-    expect(find.text('Language'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('LANGUAGE'), findsOneWidget);
+    expect(find.text('Settings'), findsWidgets);
 
     await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
     await settle(tester, rounds: 8);
@@ -117,13 +114,16 @@ void main() {
     await pumpApp(tester, repo);
     expect(find.text('لا دفاتر بعد'), findsOneWidget);
 
-    await tester.tap(find.text('دفتر جديد').last);
+    await tester.tap(find.byKey(const Key('create-fab')));
     await settle(tester, rounds: 8);
+    // The create sheet offers notebook / PDF / quick note; take the notebook.
+    await tester.tap(find.text('دفتر جديد').last);
+    await settle(tester, rounds: 10);
     await tester.enterText(find.byType(TextField).first, 'دفتر الاختبار');
     await tester.tap(find.text('مربعات'));
-    await settle(tester, rounds: 2);
+    await settle(tester, rounds: 6);
     await tester.tap(find.text('إنشاء'));
-    await settle(tester, rounds: 14);
+    await settle(tester, rounds: 20);
 
     final notebooks = (await tester.runAsync(() => repo.notebooks()))!;
     expect(notebooks.length, 1);
@@ -135,8 +135,7 @@ void main() {
   testWidgets('eraser removes a stroke from the database', (tester) async {
     final repo = await openRepo(tester);
     await pumpApp(tester, repo);
-    await tester.tap(find.text('خطة الأسبوع').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'خطة الأسبوع');
 
     final rect = tester.getRect(find.byType(InkSurface));
     await drawStroke(tester, rect.center - const Offset(60, 60), step: const Offset(10, 0), points: 12);
@@ -158,15 +157,13 @@ void main() {
   testWidgets('ink survives leaving and reopening the notebook', (tester) async {
     final repo = await openRepo(tester);
     await pumpApp(tester, repo);
-    await tester.tap(find.text('أفكار التطبيقات').last);
-    await settle(tester, rounds: 12);
+    await openNotebook(tester, 'أفكار التطبيقات');
     final rect = tester.getRect(find.byType(InkSurface));
     await drawStroke(tester, rect.center, step: const Offset(9, 9), points: 10);
 
     await tester.tap(find.byTooltip('إغلاق'));
-    await settle(tester, rounds: 10);
-    await tester.tap(find.text('أفكار التطبيقات').last);
-    await settle(tester, rounds: 12);
+    await settle(tester, rounds: 16);
+    await openNotebook(tester, 'أفكار التطبيقات');
 
     final notebook = (await tester.runAsync(() => repo.notebooks()))!
         .firstWhere((n) => n.title == 'أفكار التطبيقات');
